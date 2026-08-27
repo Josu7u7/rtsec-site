@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
@@ -14,11 +14,27 @@ const navItems = [
 
 export default function Header() {
   const pathname = usePathname();
+
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const [headerState, setHeaderState] = useState("top");
+
+  const lastScrollY = useRef(0);
+  const ticking = useRef(false);
+
+  const isHome = pathname === "/";
+
+  /* ======================================================
+     CLOSE MOBILE MENU WHEN ROUTE CHANGES
+  ====================================================== */
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  /* ======================================================
+     MOBILE BODY LOCK
+  ====================================================== */
 
   useEffect(() => {
     const body = document.body;
@@ -38,8 +54,118 @@ export default function Header() {
     };
   }, [menuOpen]);
 
+  /* ======================================================
+     HOME HEADER SCROLL BEHAVIOUR
+
+     TOP:
+     transparent over hero
+
+     SCROLL DOWN:
+     hide
+
+     SCROLL UP:
+     reveal with glass background
+  ====================================================== */
+
+  useEffect(() => {
+    if (!isHome) {
+      setHeaderState("default");
+      return;
+    }
+
+    lastScrollY.current = window.scrollY;
+
+    const updateHeader = () => {
+      const currentY = Math.max(window.scrollY, 0);
+
+      /*
+       * Very top of the page.
+       */
+      if (currentY <= 24) {
+        setHeaderState("top");
+        lastScrollY.current = currentY;
+        ticking.current = false;
+        return;
+      }
+
+      const difference =
+        currentY - lastScrollY.current;
+
+      /*
+       * Ignore tiny scroll movements.
+       * Prevents header flickering on trackpads.
+       */
+      if (Math.abs(difference) < 5) {
+        ticking.current = false;
+        return;
+      }
+
+      /*
+       * DOWN
+       */
+      if (difference > 0) {
+        setHeaderState("hidden");
+      }
+
+      /*
+       * UP
+       */
+      if (difference < 0) {
+        setHeaderState("visible");
+      }
+
+      lastScrollY.current = currentY;
+      ticking.current = false;
+    };
+
+    const handleScroll = () => {
+      if (!ticking.current) {
+        window.requestAnimationFrame(
+          updateHeader
+        );
+
+        ticking.current = true;
+      }
+    };
+
+    window.addEventListener(
+      "scroll",
+      handleScroll,
+      {
+        passive: true,
+      }
+    );
+
+    updateHeader();
+
+    return () => {
+      window.removeEventListener(
+        "scroll",
+        handleScroll
+      );
+
+      ticking.current = false;
+    };
+  }, [isHome]);
+
+  /* ======================================================
+     KEEP HEADER VISIBLE WHEN MENU IS OPEN
+  ====================================================== */
+
+  useEffect(() => {
+    if (
+      isHome &&
+      menuOpen &&
+      window.scrollY > 24
+    ) {
+      setHeaderState("visible");
+    }
+  }, [menuOpen, isHome]);
+
   const toggleMenu = () => {
-    setMenuOpen((prev) => !prev);
+    setMenuOpen(
+      (previous) => !previous
+    );
   };
 
   const closeMenu = () => {
@@ -48,9 +174,24 @@ export default function Header() {
 
   return (
     <>
-      <header className="site-header">
+      <header
+        className={[
+          "site-header",
+          isHome ? "site-header-home" : "",
+          isHome
+            ? `site-header-${headerState}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <div className="container-main">
           <div className="header-inner">
+
+            {/* =========================================
+                BRAND
+            ========================================== */}
+
             <a
               href="/"
               className="brand-mark"
@@ -67,26 +208,46 @@ export default function Header() {
               />
             </a>
 
-            <nav className="main-nav" aria-label="Principal">
+            {/* =========================================
+                DESKTOP NAV
+            ========================================== */}
+
+            <nav
+              className="main-nav"
+              aria-label="Principal"
+            >
               {navItems.map((item) => {
                 const isActive =
                   item.href === "/"
-                    ? pathname === item.href
-                    : pathname.startsWith(item.href);
+                    ? pathname === "/"
+                    : pathname.startsWith(
+                        item.href
+                      );
 
                 return (
                   <a
                     key={item.href}
                     href={item.href}
-                    className={`nav-link ${isActive ? "is-active" : ""}`}
+                    className={`nav-link ${
+                      isActive
+                        ? "is-active"
+                        : ""
+                    }`}
                   >
-                    <span>{item.label}</span>
+                    <span>
+                      {item.label}
+                    </span>
                   </a>
                 );
               })}
             </nav>
 
+            {/* =========================================
+                ACTIONS
+            ========================================== */}
+
             <div className="header-actions">
+
               <a
                 href="/contacto"
                 className="contact-cta desktop-contact-cta"
@@ -95,30 +256,62 @@ export default function Header() {
                 <span className="contact-cta-outline" />
 
                 <span className="contact-cta-inner">
-                  <span className="contact-cta-icon">→</span>
+
+                  <span className="contact-cta-icon">
+                    →
+                  </span>
 
                   <span className="contact-cta-text">
-                    <span style={{ "--i": 0 }}>C</span>
-                    <span style={{ "--i": 1 }}>o</span>
-                    <span style={{ "--i": 2 }}>n</span>
-                    <span style={{ "--i": 3 }}>t</span>
-                    <span style={{ "--i": 4 }}>á</span>
-                    <span style={{ "--i": 5 }}>c</span>
-                    <span style={{ "--i": 6 }}>t</span>
-                    <span style={{ "--i": 7 }}>a</span>
-                    <span style={{ "--i": 8 }}>n</span>
-                    <span style={{ "--i": 9 }}>o</span>
-                    <span style={{ "--i": 10 }}>s</span>
+                    <span style={{ "--i": 0 }}>
+                      C
+                    </span>
+                    <span style={{ "--i": 1 }}>
+                      o
+                    </span>
+                    <span style={{ "--i": 2 }}>
+                      n
+                    </span>
+                    <span style={{ "--i": 3 }}>
+                      t
+                    </span>
+                    <span style={{ "--i": 4 }}>
+                      á
+                    </span>
+                    <span style={{ "--i": 5 }}>
+                      c
+                    </span>
+                    <span style={{ "--i": 6 }}>
+                      t
+                    </span>
+                    <span style={{ "--i": 7 }}>
+                      a
+                    </span>
+                    <span style={{ "--i": 8 }}>
+                      n
+                    </span>
+                    <span style={{ "--i": 9 }}>
+                      o
+                    </span>
+                    <span style={{ "--i": 10 }}>
+                      s
+                    </span>
                   </span>
+
                 </span>
               </a>
 
               <button
                 type="button"
                 className={`mobile-menu-toggle ${
-                  menuOpen ? "is-open" : ""
+                  menuOpen
+                    ? "is-open"
+                    : ""
                 }`}
-                aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+                aria-label={
+                  menuOpen
+                    ? "Cerrar menú"
+                    : "Abrir menú"
+                }
                 aria-expanded={menuOpen}
                 aria-controls="mobile-navigation"
                 onClick={toggleMenu}
@@ -127,14 +320,21 @@ export default function Header() {
                 <span />
                 <span />
               </button>
+
             </div>
           </div>
         </div>
       </header>
 
+      {/* ====================================================
+          MOBILE NAVIGATION
+      ===================================================== */}
+
       <div
         className={`mobile-nav-overlay ${
-          menuOpen ? "is-open" : ""
+          menuOpen
+            ? "is-open"
+            : ""
         }`}
         onClick={closeMenu}
         aria-hidden={!menuOpen}
@@ -142,11 +342,16 @@ export default function Header() {
         <aside
           id="mobile-navigation"
           className={`mobile-nav-panel ${
-            menuOpen ? "is-open" : ""
+            menuOpen
+              ? "is-open"
+              : ""
           }`}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(event) =>
+            event.stopPropagation()
+          }
         >
           <div className="mobile-nav-top">
+
             <a
               href="/"
               className="mobile-nav-brand"
@@ -171,6 +376,7 @@ export default function Header() {
               <span />
               <span />
             </button>
+
           </div>
 
           <nav
@@ -180,25 +386,32 @@ export default function Header() {
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
-                  ? pathname === item.href
-                  : pathname.startsWith(item.href);
+                  ? pathname === "/"
+                  : pathname.startsWith(
+                      item.href
+                    );
 
               return (
                 <a
                   key={item.href}
                   href={item.href}
                   className={`mobile-nav-link ${
-                    isActive ? "is-active" : ""
+                    isActive
+                      ? "is-active"
+                      : ""
                   }`}
                   onClick={closeMenu}
                 >
-                  <span>{item.label}</span>
+                  <span>
+                    {item.label}
+                  </span>
                 </a>
               );
             })}
           </nav>
 
           <div className="mobile-nav-bottom">
+
             <a
               href="/contacto"
               className="mobile-nav-cta"
@@ -206,6 +419,7 @@ export default function Header() {
             >
               Contáctanos
             </a>
+
           </div>
         </aside>
       </div>

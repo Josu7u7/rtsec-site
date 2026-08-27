@@ -115,12 +115,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section
-      id="inicio"
-      className="hero-section"
-      ref={heroRef}
-    >
-      {/* BACKGROUND */}
+    <section id="inicio" className="hero-section" ref={heroRef}>
       <div className="hero-stage-media">
         <img
           src="/images/hero-rtsec.jpg"
@@ -132,46 +127,39 @@ export default function Hero() {
         <div className="hero-grid-glow" />
       </div>
 
-      {/* CONTENT */}
       <div className="container-main hero-content-wrap">
         <div className="hero-heading-group">
-
           <p className="hero-kicker">
             Arquitectura crítica · Ciberseguridad · Continuidad operativa
           </p>
 
           <h1 className="hero-title">
+            <span className="hero-thought hero-thought-primary">
+              <span className="hero-line-wrap">
+                <span className="hero-line">Lo importante no es</span>
+              </span>
 
-            <span className="hero-line-wrap">
-              <span className="hero-line">
-                Lo importante no
+              <span className="hero-line-wrap">
+                <span className="hero-line">si pasará algo.</span>
               </span>
             </span>
 
-            <span className="hero-line-wrap">
-              <span className="hero-line">
-                es si pasará algo.
+            <span className="hero-thought hero-thought-secondary">
+              <span className="hero-line-wrap">
+                <span className="hero-line">Es qué tan preparado estás</span>
+              </span>
+
+              <span className="hero-line-wrap">
+                <span className="hero-line hero-line-accent">
+                  cuando pase.
+                </span>
               </span>
             </span>
-
-            <span className="hero-line-wrap">
-              <span className="hero-line">
-                Es qué tan preparado
-              </span>
-            </span>
-
-            <span className="hero-line-wrap">
-              <span className="hero-line hero-line-accent">
-                estás cuando pase.
-              </span>
-            </span>
-
           </h1>
 
           <p className="hero-subtitle">
             Redes que fluyen. Seguridad que resiste.
           </p>
-
         </div>
       </div>
     </section>
