@@ -1,150 +1,81 @@
 /* =========================================================
-   RTSEC — IMPACT / HERO TRANSITION
+   RTSEC — IMPACT SECTION
+   HERO → IMPACT CONTINUITY
 ========================================================= */
 
 .impact-section-clean {
   position: relative;
 
   /*
-   * Overlap controlado.
+   * IMPORTANTE:
+   * Ya NO invadimos físicamente el Hero.
    *
-   * No usamos vh porque provoca diferencias
-   * brutales entre 1366x768, 1440x900, etc.
+   * Esto elimina la banda negra inferior
+   * que aparecía en la primera pantalla.
    */
-  margin-top:
-    -78px;
+  margin-top: 0;
 
   padding:
     0
     0
-    clamp(
-      100px,
-      9vw,
-      150px
-    );
+    clamp(100px, 9vw, 150px);
 
-  z-index:
-    8;
+  z-index: 8;
 
   background:
-    linear-gradient(
-      180deg,
-      rgba(
-        3,
-        6,
-        11,
-        0
-      )
-      0px,
-
-      #04070b
-      130px,
-
-      #04070b
-      100%
-    );
+    #04070b;
 }
 
 
 /* =========================================================
-   OVERLAP PANEL
+   PANEL
 ========================================================= */
 
 .impact-overlap-panel {
-  position:
-    relative;
+  position: relative;
 
   padding-top:
-    44px;
-
-  border-top-left-radius:
-    42px;
-
-  border-top-right-radius:
-    42px;
+    clamp(54px, 6vw, 84px);
 
   background:
     linear-gradient(
       180deg,
-      rgba(
-        5,
-        8,
-        13,
-        0.96
-      )
-      0%,
-
-      rgba(
-        4,
-        7,
-        11,
-        0.99
-      )
-      20%,
-
-      #04070b
-      55%,
-
-      #04070b
-      100%
+      #03060b 0%,
+      #04070b 18%,
+      #04070b 100%
     );
 
-  box-shadow:
-    0 -28px 80px
-    rgba(
-      0,
-      0,
-      0,
-      0.32
-    );
-
-  overflow:
-    hidden;
+  overflow: hidden;
 }
 
 
+/* =========================================================
+   TOP LIGHT
+========================================================= */
+
 .impact-overlap-panel::before {
-  content:
-    "";
+  content: "";
 
-  position:
-    absolute;
+  position: absolute;
 
-  top:
-    0;
+  top: -110px;
+  left: 50%;
 
-  left:
-    50%;
+  width: min(1100px, 82vw);
+  height: 330px;
 
-  width:
-    min(
-      1100px,
-      82vw
-    );
+  transform: translateX(-50%);
 
-  height:
-    260px;
-
-  transform:
-    translateX(-50%);
-
-  pointer-events:
-    none;
+  pointer-events: none;
 
   background:
     radial-gradient(
       ellipse at center,
-      rgba(
-        56,
-        116,
-        230,
-        0.075
-      ),
-      transparent 66%
+      rgba(56, 116, 230, 0.08),
+      transparent 68%
     );
 
-  filter:
-    blur(16px);
+  opacity: 0.9;
 }
 
 
@@ -153,143 +84,71 @@
 ========================================================= */
 
 .impact-metrics-bar {
-  position:
-    relative;
+  position: relative;
+  z-index: 2;
 
-  z-index:
-    2;
+  width: min(1080px, 100%);
 
-  width:
-    min(
-      1080px,
-      100%
-    );
+  margin: 0 auto;
 
-  margin:
-    0 auto;
-
-  display:
-    grid;
+  display: grid;
 
   grid-template-columns:
-    repeat(
-      3,
-      minmax(
-        0,
-        1fr
-      )
-    );
+    repeat(3, minmax(0, 1fr));
 
-  align-items:
-    stretch;
+  align-items: stretch;
 
-  overflow:
-    hidden;
+  overflow: hidden;
 
-  border-radius:
-    32px;
+  border-radius: 32px;
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      0.085
-    );
+    rgba(255, 255, 255, 0.085);
 
   background:
     linear-gradient(
       180deg,
-      rgba(
-        255,
-        255,
-        255,
-        0.055
-      ),
-      rgba(
-        255,
-        255,
-        255,
-        0.018
-      )
+      rgba(255, 255, 255, 0.052),
+      rgba(255, 255, 255, 0.018)
     ),
-
-    rgba(
-      6,
-      10,
-      16,
-      0.9
-    );
-
-  backdrop-filter:
-    blur(20px);
-
-  -webkit-backdrop-filter:
-    blur(20px);
+    rgba(6, 10, 16, 0.94);
 
   box-shadow:
-    0 30px 90px
-    rgba(
-      0,
-      0,
-      0,
-      0.34
-    ),
+    0 28px 80px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
 
-    inset 0 1px 0
-    rgba(
-      255,
-      255,
-      255,
-      0.045
-    );
-
-  will-change:
-    transform,
-    opacity,
-    filter;
+  transform-origin: center top;
 }
 
 
 .impact-metric-item {
-  position:
-    relative;
+  position: relative;
 
-  min-height:
-    158px;
+  min-height: 158px;
 
   padding:
     28px
     26px
     24px;
 
-  display:
-    flex;
+  display: flex;
 
-  flex-direction:
-    column;
+  flex-direction: column;
 
-  justify-content:
-    center;
+  justify-content: center;
+  align-items: center;
 
-  align-items:
-    center;
-
-  text-align:
-    center;
+  text-align: center;
 }
 
 
 .impact-metric-item strong {
-  display:
-    block;
+  display: block;
 
-  margin-bottom:
-    10px;
+  margin-bottom: 10px;
 
-  color:
-    #f8fafc;
+  color: #f8fafc;
 
   font-size:
     clamp(
@@ -298,17 +157,13 @@
       64px
     );
 
-  font-weight:
-    790;
+  font-weight: 790;
 
-  line-height:
-    0.94;
+  line-height: 0.94;
 
-  letter-spacing:
-    -0.06em;
+  letter-spacing: -0.06em;
 
-  text-wrap:
-    balance;
+  text-wrap: balance;
 }
 
 
@@ -320,85 +175,58 @@
       50px
     );
 
-  line-height:
-    0.94;
+  line-height: 0.94;
 
-  letter-spacing:
-    -0.065em;
+  letter-spacing: -0.065em;
 
-  white-space:
-    nowrap;
+  white-space: nowrap;
 }
 
 
 .impact-metric-item span {
-  display:
-    block;
+  display: block;
 
-  color:
-    #d6e3f3;
+  color: #d6e3f3;
 
-  font-size:
-    11px;
+  font-size: 11px;
 
-  line-height:
-    1.3;
+  line-height: 1.3;
 
-  text-transform:
-    uppercase;
+  text-transform: uppercase;
 
-  letter-spacing:
-    0.22em;
+  letter-spacing: 0.22em;
 }
 
 
 .impact-metric-item small {
-  display:
-    block;
+  display: block;
 
-  margin-top:
-    8px;
+  margin-top: 8px;
 
-  color:
-    #8196b1;
+  color: #8196b1;
 
-  font-size:
-    13px;
+  font-size: 13px;
 
-  line-height:
-    1.4;
+  line-height: 1.4;
 }
 
 
 .impact-metric-line {
-  position:
-    absolute;
+  position: absolute;
 
-  top:
-    50%;
+  top: 50%;
+  right: 0;
 
-  right:
-    0;
+  width: 1px;
+  height: 72px;
 
-  width:
-    1px;
-
-  height:
-    72px;
-
-  transform:
-    translateY(-50%);
+  transform: translateY(-50%);
 
   background:
     linear-gradient(
       180deg,
       transparent,
-      rgba(
-        96,
-        165,
-        250,
-        0.3
-      ),
+      rgba(96, 165, 250, 0.3),
       transparent
     );
 }
@@ -409,15 +237,13 @@
 ========================================================= */
 
 .impact-values-wrap {
-  position:
-    relative;
+  position: relative;
 
-  z-index:
-    2;
+  z-index: 2;
 
   margin-top:
     clamp(
-      76px,
+      78px,
       8vw,
       118px
     );
@@ -425,8 +251,7 @@
 
 
 .impact-values-header {
-  max-width:
-    920px;
+  max-width: 920px;
 
   margin:
     0 auto
@@ -436,8 +261,7 @@
       54px
     );
 
-  text-align:
-    center;
+  text-align: center;
 }
 
 
@@ -447,31 +271,20 @@
     0
     17px;
 
-  color:
-    #8da6c2;
+  color: #8da6c2;
 
-  font-size:
-    11px;
+  font-size: 11px;
 
-  letter-spacing:
-    0.26em;
+  letter-spacing: 0.26em;
 
-  text-transform:
-    uppercase;
-
-  will-change:
-    transform,
-    opacity,
-    filter;
+  text-transform: uppercase;
 }
 
 
 .impact-values-title {
-  margin:
-    0;
+  margin: 0;
 
-  color:
-    #f8fafc;
+  color: #f8fafc;
 
   font-size:
     clamp(
@@ -480,22 +293,13 @@
       76px
     );
 
-  line-height:
-    0.94;
+  line-height: 0.94;
 
-  letter-spacing:
-    -0.06em;
+  letter-spacing: -0.06em;
 
-  font-weight:
-    790;
+  font-weight: 790;
 
-  text-wrap:
-    balance;
-
-  will-change:
-    transform,
-    opacity,
-    filter;
+  text-wrap: balance;
 }
 
 
@@ -504,180 +308,91 @@
 ========================================================= */
 
 .impact-values-grid-premium {
-  display:
-    grid;
+  display: grid;
 
   grid-template-columns:
     repeat(
       4,
-      minmax(
-        0,
-        1fr
-      )
+      minmax(0, 1fr)
     );
 
-  gap:
-    18px;
+  gap: 18px;
 }
 
 
 .impact-value-card-premium {
-  position:
-    relative;
+  position: relative;
 
-  min-height:
-    220px;
+  min-height: 220px;
 
-  padding:
-    22px;
+  padding: 22px;
 
-  border-radius:
-    28px;
+  border-radius: 28px;
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      0.075
-    );
+    rgba(255, 255, 255, 0.075);
 
   background:
     linear-gradient(
       180deg,
-      rgba(
-        15,
-        23,
-        42,
-        0.82
-      ),
-
-      rgba(
-        9,
-        14,
-        27,
-        0.94
-      )
+      rgba(15, 23, 42, 0.82),
+      rgba(9, 14, 27, 0.94)
     );
 
   box-shadow:
-    0 24px 58px
-    rgba(
-      0,
-      0,
-      0,
-      0.24
-    ),
+    0 24px 58px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
 
-    inset 0 1px 0
-    rgba(
-      255,
-      255,
-      255,
-      0.035
-    );
+  display: flex;
 
-  display:
-    flex;
+  flex-direction: column;
 
-  flex-direction:
-    column;
+  justify-content: space-between;
 
-  justify-content:
-    space-between;
+  overflow: hidden;
 
-  overflow:
-    hidden;
-
-  will-change:
-    transform,
-    opacity,
-    filter;
+  transform-origin: center bottom;
 
   transition:
     transform
     0.45s
-    cubic-bezier(
-      0.16,
-      1,
-      0.3,
-      1
-    ),
-
-    border-color
-    0.45s ease,
-
-    box-shadow
-    0.45s ease;
+    cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease,
+    box-shadow 0.45s ease;
 }
 
 
 .impact-value-card-premium::before {
-  content:
-    "";
+  content: "";
 
-  position:
-    absolute;
+  position: absolute;
 
-  inset:
-    0;
+  inset: 0;
 
-  pointer-events:
-    none;
+  pointer-events: none;
 
   background:
     radial-gradient(
-      circle at
-      86%
-      0%,
-
-      rgba(
-        59,
-        130,
-        246,
-        0.15
-      ),
-
-      transparent
-      35%
+      circle at 86% 0%,
+      rgba(59, 130, 246, 0.15),
+      transparent 35%
     );
 
-  opacity:
-    0.8;
+  opacity: 0.8;
 }
 
 
 @media (hover: hover) {
-
   .impact-value-card-premium:hover {
-    transform:
-      translateY(-8px);
+    transform: translateY(-8px);
 
     border-color:
-      rgba(
-        96,
-        165,
-        250,
-        0.24
-      );
+      rgba(96, 165, 250, 0.24);
 
     box-shadow:
-      0 34px 70px
-      rgba(
-        0,
-        0,
-        0,
-        0.3
-      ),
-
-      0 0 34px
-      rgba(
-        59,
-        130,
-        246,
-        0.075
-      );
+      0 34px 70px rgba(0, 0, 0, 0.3),
+      0 0 34px rgba(59, 130, 246, 0.075);
   }
 }
 
@@ -687,75 +402,40 @@
 ========================================================= */
 
 .impact-card-top {
-  position:
-    relative;
+  position: relative;
 
-  z-index:
-    1;
+  z-index: 1;
 }
 
 
 .impact-card-icon-wrap {
-  width:
-    58px;
+  width: 58px;
+  height: 58px;
 
-  height:
-    58px;
+  border-radius: 17px;
 
-  border-radius:
-    17px;
+  display: grid;
 
-  display:
-    grid;
+  place-items: center;
 
-  place-items:
-    center;
-
-  color:
-    #dbeafe;
+  color: #dbeafe;
 
   background:
-    rgba(
-      255,
-      255,
-      255,
-      0.035
-    );
+    rgba(255, 255, 255, 0.035);
 
   border:
     1px solid
-    rgba(
-      255,
-      255,
-      255,
-      0.075
-    );
+    rgba(255, 255, 255, 0.075);
 
   box-shadow:
-    inset 0 1px 0
-    rgba(
-      255,
-      255,
-      255,
-      0.04
-    ),
-
-    0 0 24px
-    rgba(
-      59,
-      130,
-      246,
-      0.07
-    );
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 24px rgba(59, 130, 246, 0.07);
 }
 
 
 .impact-card-icon-svg {
-  width:
-    25px;
-
-  height:
-    25px;
+  width: 25px;
+  height: 25px;
 }
 
 
@@ -764,23 +444,18 @@
 ========================================================= */
 
 .impact-card-bottom {
-  position:
-    relative;
+  position: relative;
 
-  z-index:
-    1;
+  z-index: 1;
 }
 
 
 .impact-card-bottom h3 {
-  max-width:
-    95%;
+  max-width: 95%;
 
-  margin:
-    0;
+  margin: 0;
 
-  color:
-    #f8fafc;
+  color: #f8fafc;
 
   font-size:
     clamp(
@@ -789,14 +464,11 @@
       30px
     );
 
-  line-height:
-    0.98;
+  line-height: 0.98;
 
-  letter-spacing:
-    -0.05em;
+  letter-spacing: -0.05em;
 
-  text-wrap:
-    balance;
+  text-wrap: balance;
 }
 
 
@@ -806,20 +478,15 @@
     0
     0;
 
-  color:
-    #8fa4bd;
+  color: #8fa4bd;
 
-  font-size:
-    12px;
+  font-size: 12px;
 
-  line-height:
-    1.5;
+  line-height: 1.5;
 
-  letter-spacing:
-    0.04em;
+  letter-spacing: 0.04em;
 
-  text-transform:
-    uppercase;
+  text-transform: uppercase;
 }
 
 
@@ -828,27 +495,17 @@
 ========================================================= */
 
 @media (max-width: 1100px) {
-
-  .impact-section-clean {
-    margin-top:
-      -62px;
-  }
-
   .impact-values-grid-premium {
     grid-template-columns:
       repeat(
         2,
-        minmax(
-          0,
-          1fr
-        )
+        minmax(0, 1fr)
       );
   }
 
   .impact-metric-item
   strong.metric-compact {
-    white-space:
-      normal;
+    white-space: normal;
   }
 }
 
@@ -858,34 +515,24 @@
 ========================================================= */
 
 @media (max-width: 768px) {
-
   .impact-section-clean {
-    margin-top:
-      -44px;
+    margin-top: 0;
 
-    padding-bottom:
-      96px;
+    padding-bottom: 96px;
   }
 
   .impact-overlap-panel {
-    padding-top:
-      34px;
-
-    border-top-left-radius:
-      28px;
-
-    border-top-right-radius:
-      28px;
+    padding-top: 48px;
   }
 
   .impact-metrics-bar {
-    grid-template-columns:
-      1fr;
+    grid-template-columns: 1fr;
+
+    border-radius: 26px;
   }
 
   .impact-metric-item {
-    min-height:
-      126px;
+    min-height: 126px;
 
     padding:
       23px
@@ -893,24 +540,17 @@
   }
 
   .impact-metric-line {
-    display:
-      none;
+    display: none;
   }
 
   .impact-metric-item:not(:last-child) {
     border-bottom:
       1px solid
-      rgba(
-        255,
-        255,
-        255,
-        0.06
-      );
+      rgba(255, 255, 255, 0.06);
   }
 
   .impact-values-wrap {
-    margin-top:
-      72px;
+    margin-top: 72px;
   }
 }
 
@@ -920,7 +560,6 @@
 ========================================================= */
 
 @media (max-width: 640px) {
-
   .impact-values-title {
     font-size:
       clamp(
@@ -931,21 +570,17 @@
   }
 
   .impact-values-grid-premium {
-    grid-template-columns:
-      1fr;
+    grid-template-columns: 1fr;
   }
 
   .impact-value-card-premium {
-    min-height:
-      176px;
+    min-height: 176px;
 
-    border-radius:
-      24px;
+    border-radius: 24px;
   }
 
   .impact-card-bottom h3 {
-    font-size:
-      24px;
+    font-size: 24px;
   }
 }
 
@@ -955,18 +590,14 @@
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
   .impact-metrics-bar,
   .impact-values-kicker,
   .impact-values-title,
   .impact-value-card-premium {
-    transform:
-      none !important;
+    transform: none !important;
 
-    opacity:
-      1 !important;
+    opacity: 1 !important;
 
-    filter:
-      none !important;
+    filter: none !important;
   }
 }

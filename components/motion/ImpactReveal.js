@@ -19,218 +19,179 @@ export default function ImpactReveal({ scopeRef }) {
     const heroHeading = document.querySelector(".hero-heading-group");
 
     ctxRef.current = gsap.context(() => {
-      /*
-       * =====================================================
-       * TRANSICIÓN HERO → IMPACT
-       * =====================================================
-       *
-       * Scrub = completamente bidireccional.
-       *
-       * Scroll abajo:
-       * Hero se retira + métricas aparecen.
-       *
-       * Scroll arriba:
-       * Todo vuelve exactamente al estado anterior.
-       */
+      /* =====================================================
+         MÉTRICAS
+         Aparecen después de abandonar visualmente el Hero.
+      ===================================================== */
 
       const metricsBar = scope.querySelector(".impact-metrics-bar");
 
       if (metricsBar) {
-        gsap.set(metricsBar, {
-          y: 110,
-          scale: 0.965,
-          opacity: 0,
-          filter: "blur(12px)",
-        });
-
-        gsap.to(metricsBar, {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          filter: "blur(0px)",
-
-          ease: "none",
-
-          scrollTrigger: {
-            trigger: scope,
-
-            start: "top 96%",
-            end: "top 54%",
-
-            scrub: 1,
-
-            invalidateOnRefresh: true,
+        gsap.fromTo(
+          metricsBar,
+          {
+            y: 72,
+            scale: 0.975,
+            opacity: 0,
           },
-        });
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+
+            scrollTrigger: {
+              trigger: scope,
+              start: "top 88%",
+              end: "top 54%",
+              scrub: 0.9,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
       }
 
-      /*
-       * Hero visualmente cede el protagonismo
-       * mientras aparece Impact.
-       */
+      /* =====================================================
+         HERO → IMPACT
+
+         IMPORTANTE:
+         - NO blur.
+         - NO filter.
+         - NO comienza en scroll 0.
+         - Bidireccional gracias a scrub.
+      ===================================================== */
 
       if (hero && heroMedia && heroHeading) {
         gsap.to(heroMedia, {
-          scale: 1.045,
-          opacity: 0.42,
-
+          scale: 1.025,
+          opacity: 0.58,
           ease: "none",
 
           scrollTrigger: {
-            trigger: scope,
-
-            start: "top 100%",
-            end: "top 42%",
-
-            scrub: 1.15,
-
+            trigger: hero,
+            start: "bottom 92%",
+            end: "bottom 48%",
+            scrub: 1,
             invalidateOnRefresh: true,
           },
         });
 
         gsap.to(heroHeading, {
-          y: -70,
-          scale: 0.965,
-          opacity: 0.08,
-          filter: "blur(7px)",
+          y: -46,
+          scale: 0.982,
+          opacity: 0.16,
 
           ease: "none",
 
           scrollTrigger: {
-            trigger: scope,
-
-            start: "top 100%",
-            end: "top 48%",
-
+            trigger: hero,
+            start: "bottom 90%",
+            end: "bottom 50%",
             scrub: 1,
-
             invalidateOnRefresh: true,
           },
         });
       }
 
-      /*
-       * =====================================================
-       * HEADER IMPACT
-       * =====================================================
-       */
+      /* =====================================================
+         TÍTULO IMPACT
+      ===================================================== */
 
-      const valuesHeader =
-        scope.querySelector(".impact-values-header");
+      const valuesHeader = scope.querySelector(".impact-values-header");
+      const valuesKicker = scope.querySelector(".impact-values-kicker");
+      const valuesTitle = scope.querySelector(".impact-values-title");
 
-      const valuesKicker =
-        scope.querySelector(".impact-values-kicker");
+      if (valuesHeader && valuesKicker && valuesTitle) {
+        gsap.fromTo(
+          valuesKicker,
+          {
+            y: 22,
+            opacity: 0,
+          },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
 
-      const valuesTitle =
-        scope.querySelector(".impact-values-title");
-
-      if (
-        valuesHeader &&
-        valuesKicker &&
-        valuesTitle
-      ) {
-        gsap.set(valuesKicker, {
-          y: 30,
-          opacity: 0,
-          filter: "blur(6px)",
-        });
-
-        gsap.set(valuesTitle, {
-          y: 62,
-          opacity: 0,
-          filter: "blur(10px)",
-          scale: 0.97,
-        });
-
-        const headerTimeline =
-          gsap.timeline({
             scrollTrigger: {
               trigger: valuesHeader,
-
               start: "top 88%",
-              end: "top 48%",
-
-              scrub: 1,
-
+              end: "top 68%",
+              scrub: 0.8,
               invalidateOnRefresh: true,
             },
-          });
-
-        headerTimeline
-          .to(
-            valuesKicker,
-            {
-              y: 0,
-              opacity: 1,
-              filter: "blur(0px)",
-              ease: "power2.out",
-              duration: 0.4,
-            },
-            0
-          )
-          .to(
-            valuesTitle,
-            {
-              y: 0,
-              opacity: 1,
-              filter: "blur(0px)",
-              scale: 1,
-              ease: "power2.out",
-              duration: 0.8,
-            },
-            0.1
-          );
-      }
-
-      /*
-       * =====================================================
-       * CAPABILITY CARDS
-       * =====================================================
-       */
-
-      const cards =
-        gsap.utils.toArray(
-          ".impact-value-card-premium",
-          scope
+          }
         );
 
-      if (cards.length) {
-        gsap.set(cards, {
-          y: 72,
-          opacity: 0,
-          scale: 0.965,
-          filter: "blur(8px)",
-        });
-
-        gsap.to(cards, {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          filter: "blur(0px)",
-
-          stagger: 0.09,
-
-          ease: "power2.out",
-
-          scrollTrigger: {
-            trigger:
-              scope.querySelector(
-                ".impact-values-grid-premium"
-              ),
-
-            start: "top 91%",
-            end: "top 54%",
-
-            scrub: 1,
-
-            invalidateOnRefresh: true,
+        gsap.fromTo(
+          valuesTitle,
+          {
+            y: 48,
+            scale: 0.98,
+            opacity: 0,
           },
-        });
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+
+            scrollTrigger: {
+              trigger: valuesHeader,
+              start: "top 84%",
+              end: "top 52%",
+              scrub: 0.9,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
       }
 
-      requestAnimationFrame(() => {
+      /* =====================================================
+         CAPABILITY CARDS
+      ===================================================== */
+
+      const grid = scope.querySelector(".impact-values-grid-premium");
+
+      const cards = gsap.utils.toArray(
+        ".impact-value-card-premium",
+        scope
+      );
+
+      if (grid && cards.length) {
+        gsap.fromTo(
+          cards,
+          {
+            y: 56,
+            scale: 0.98,
+            opacity: 0,
+          },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+
+            stagger: 0.07,
+            ease: "none",
+
+            scrollTrigger: {
+              trigger: grid,
+              start: "top 90%",
+              end: "top 55%",
+              scrub: 0.9,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      const refreshId = requestAnimationFrame(() => {
         ScrollTrigger.refresh();
       });
+
+      return () => {
+        cancelAnimationFrame(refreshId);
+      };
     }, scope);
 
     return () => {

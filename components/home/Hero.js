@@ -13,96 +13,125 @@ export default function Hero() {
     if (!hero) return;
 
     ctxRef.current = gsap.context(() => {
+      const media = hero.querySelector(".hero-stage-media");
+      const glow = hero.querySelector(".hero-grid-glow");
+      const kicker = hero.querySelector(".hero-kicker");
+      const lines = hero.querySelectorAll(".hero-line");
+      const subtitle = hero.querySelector(".hero-subtitle");
+
+      /* =====================================================
+         INITIAL STATE
+         Sin filtros. Sin blur.
+      ===================================================== */
+
+      gsap.set(media, {
+        scale: 1.02,
+        opacity: 1,
+      });
+
+      gsap.set(glow, {
+        opacity: 0,
+      });
+
+      gsap.set(kicker, {
+        y: 12,
+        opacity: 0,
+      });
+
+      gsap.set(lines, {
+        yPercent: 108,
+        opacity: 0,
+      });
+
+      gsap.set(subtitle, {
+        y: 12,
+        opacity: 0,
+      });
+
+      /* =====================================================
+         ENTRANCE
+      ===================================================== */
+
       const tl = gsap.timeline({
         defaults: {
           ease: "power3.out",
         },
       });
 
-      tl.fromTo(
-        ".hero-stage-media",
-        {
-          scale: 1.08,
-          opacity: 0.65,
-          filter: "blur(8px)",
-        },
+      tl.to(
+        media,
         {
           scale: 1,
+          duration: 1.15,
+          ease: "power2.out",
+
+          onComplete: () => {
+            gsap.set(media, {
+              clearProps: "transform",
+            });
+          },
+        },
+        0
+      );
+
+      tl.to(
+        glow,
+        {
           opacity: 1,
-          filter: "blur(0px)",
-          duration: 1.4,
-        }
-      )
-        .fromTo(
-          ".hero-vignette",
-          {
-            opacity: 0,
+          duration: 1.05,
+          ease: "power2.out",
+        },
+        0.05
+      );
+
+      tl.to(
+        kicker,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+
+          onComplete: () => {
+            gsap.set(kicker, {
+              clearProps: "transform",
+            });
           },
-          {
-            opacity: 0.82,
-            duration: 1.2,
+        },
+        0.18
+      );
+
+      tl.to(
+        lines,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.82,
+          stagger: 0.085,
+
+          onComplete: () => {
+            gsap.set(lines, {
+              clearProps: "transform",
+            });
           },
-          0
-        )
-        .fromTo(
-          ".hero-grid-glow",
-          {
-            opacity: 0,
-            scale: 1.08,
+        },
+        0.26
+      );
+
+      tl.to(
+        subtitle,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.58,
+
+          onComplete: () => {
+            gsap.set(subtitle, {
+              clearProps: "transform",
+            });
           },
-          {
-            opacity: 0.42,
-            scale: 1,
-            duration: 1.3,
-          },
-          0.1
-        )
-        .fromTo(
-          ".hero-kicker",
-          {
-            y: 18,
-            opacity: 0,
-            filter: "blur(6px)",
-          },
-          {
-            y: 0,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.75,
-          },
-          0.35
-        )
-        .fromTo(
-          ".hero-line",
-          {
-            yPercent: 110,
-            opacity: 0,
-            filter: "blur(10px)",
-          },
-          {
-            yPercent: 0,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 1,
-            stagger: 0.11,
-          },
-          0.45
-        )
-        .fromTo(
-          ".hero-subtitle",
-          {
-            y: 20,
-            opacity: 0,
-            filter: "blur(6px)",
-          },
-          {
-            y: 0,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.8,
-          },
-          1.02
-        );
+        },
+        0.76
+      );
     }, hero);
 
     return () => {
@@ -115,7 +144,11 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="inicio" className="hero-section" ref={heroRef}>
+    <section
+      id="inicio"
+      ref={heroRef}
+      className="hero-section"
+    >
       <div className="hero-stage-media">
         <img
           src="/images/hero-rtsec.jpg"
@@ -134,25 +167,27 @@ export default function Hero() {
           </p>
 
           <h1 className="hero-title">
-            <span className="hero-thought hero-thought-primary">
-              <span className="hero-line-wrap">
-                <span className="hero-line">Lo importante no es</span>
-              </span>
-
-              <span className="hero-line-wrap">
-                <span className="hero-line">si pasará algo.</span>
+            <span className="hero-line-wrap">
+              <span className="hero-line">
+                Lo importante no es
               </span>
             </span>
 
-            <span className="hero-thought hero-thought-secondary">
-              <span className="hero-line-wrap">
-                <span className="hero-line">Es qué tan preparado estás</span>
+            <span className="hero-line-wrap">
+              <span className="hero-line">
+                si pasará algo.
               </span>
+            </span>
 
-              <span className="hero-line-wrap">
-                <span className="hero-line hero-line-accent">
-                  cuando pase.
-                </span>
+            <span className="hero-line-wrap">
+              <span className="hero-line">
+                Es qué tan preparado estás
+              </span>
+            </span>
+
+            <span className="hero-line-wrap">
+              <span className="hero-line hero-line-accent">
+                cuando pase.
               </span>
             </span>
           </h1>

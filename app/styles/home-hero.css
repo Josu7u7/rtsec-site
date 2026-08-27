@@ -1,22 +1,43 @@
 /* =========================================================
    RTSEC — HOME HERO
-   Premium responsive editorial composition
+   Stable / Responsive / Crisp
+========================================================= */
+
+
+/* =========================================================
+   HERO ROOT
 ========================================================= */
 
 .hero-section {
-  --hero-header-height: 82px;
+  /*
+   * El header está dentro del flujo normal en desktop.
+   *
+   * Por eso el Hero ocupa exactamente el resto
+   * de la ventana.
+   */
+  --hero-header-height: 84px;
 
   position: relative;
 
-  height: calc(100svh - var(--hero-header-height));
-  min-height: 650px;
+  width: 100%;
+
+  height:
+    calc(
+      100svh -
+      var(--hero-header-height)
+    );
+
+  min-height: 620px;
 
   overflow: hidden;
 
-  z-index: 1;
-
   background: #03060b;
+
+  isolation: isolate;
+
+  z-index: 1;
 }
+
 
 .hero-section *,
 .hero-section *::before,
@@ -24,37 +45,70 @@
   box-sizing: border-box;
 }
 
+
 /* =========================================================
-   BACKGROUND
+   BACKGROUND STAGE
 ========================================================= */
 
 .hero-stage-media {
   position: absolute;
+
+  /*
+   * La fotografía ocupa absolutamente
+   * TODO el Hero.
+   *
+   * Sin gaps.
+   * Sin bottom transition.
+   * Sin franjas artificiales.
+   */
   inset: 0;
 
-  transform-origin: center center;
+  z-index: 0;
 
-  will-change:
-    transform,
-    filter,
-    opacity;
+  overflow: hidden;
+
+  transform-origin: center center;
 }
+
+
+/* =========================================================
+   BACKGROUND IMAGE
+========================================================= */
 
 .hero-bg-image {
   position: absolute;
-  inset: 0;
 
-  width: 100%;
-  height: 100%;
+  /*
+   * Overscan mínimo de 2px.
+   *
+   * Evita una línea negra provocada por
+   * redondeos subpixel/viewport/zoom.
+   */
+  inset: -2px;
+
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+
+  display: block;
 
   object-fit: cover;
-  object-position: center 48%;
 
+  /*
+   * Conservamos el centro visual de la imagen.
+   */
+  object-position: center 51%;
+
+  /*
+   * NO BLUR.
+   *
+   * Sólo tratamiento fotográfico.
+   */
   filter:
-    brightness(0.36)
-    contrast(1.08)
-    saturate(0.9);
+    brightness(0.42)
+    contrast(1.07)
+    saturate(0.93);
 }
+
 
 /* =========================================================
    VIGNETTE
@@ -62,30 +116,48 @@
 
 .hero-vignette {
   position: absolute;
+
   inset: 0;
 
+  z-index: 1;
+
+  pointer-events: none;
+
+  /*
+   * Observa que el final YA NO llega
+   * a negro sólido.
+   *
+   * Esto es fundamental.
+   */
   background:
+
     linear-gradient(
       180deg,
-      rgba(4, 7, 11, 0.48) 0%,
-      rgba(4, 7, 11, 0.24) 22%,
-      rgba(4, 7, 11, 0.18) 48%,
-      rgba(4, 7, 11, 0.36) 74%,
-      rgba(4, 7, 11, 0.78) 100%
+
+      rgba(3, 6, 11, 0.45) 0%,
+
+      rgba(3, 6, 11, 0.25) 20%,
+
+      rgba(3, 6, 11, 0.12) 43%,
+
+      rgba(3, 6, 11, 0.13) 62%,
+
+      rgba(3, 6, 11, 0.23) 82%,
+
+      rgba(3, 6, 11, 0.34) 100%
     ),
+
     radial-gradient(
-      ellipse at 50% 56%,
-      rgba(4, 8, 15, 0.02) 0%,
-      rgba(4, 8, 15, 0.13) 50%,
-      rgba(4, 8, 15, 0.5) 100%
+      ellipse at 50% 55%,
+
+      rgba(2, 6, 12, 0) 0%,
+
+      rgba(2, 6, 12, 0.05) 42%,
+
+      rgba(2, 6, 12, 0.28) 100%
     );
-
-  opacity: 0.82;
-
-  will-change:
-    opacity,
-    filter;
 }
+
 
 /* =========================================================
    BLUE DEPTH
@@ -93,75 +165,82 @@
 
 .hero-grid-glow {
   position: absolute;
+
   inset: 0;
 
-  background:
-    radial-gradient(
-      ellipse at 50% 57%,
-      rgba(59, 130, 246, 0.11),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 50% 8%,
-      rgba(59, 130, 246, 0.035),
-      transparent 34%
-    );
-
-  mix-blend-mode: screen;
-
-  opacity: 0.42;
+  z-index: 2;
 
   pointer-events: none;
 
-  will-change:
-    transform,
-    opacity,
-    filter;
+  background:
+
+    radial-gradient(
+      ellipse at 50% 58%,
+      rgba(72, 132, 235, 0.11),
+      transparent 37%
+    ),
+
+    radial-gradient(
+      ellipse at 50% 92%,
+      rgba(32, 89, 180, 0.06),
+      transparent 36%
+    );
+
+  mix-blend-mode: screen;
 }
 
+
 /* =========================================================
-   CONTENT
+   CONTENT WRAPPER
 ========================================================= */
 
 .hero-content-wrap {
   position: relative;
 
-  z-index: 3;
+  z-index: 5;
 
   width: 100%;
   height: 100%;
 
-  display: grid;
-  place-items: center;
+  display: flex;
 
+  align-items: center;
+  justify-content: center;
+
+  /*
+   * El espacio inferior ya NO se consigue
+   * oscureciendo la fotografía.
+   *
+   * Simplemente colocamos correctamente
+   * el contenido dentro del Hero.
+   */
   padding:
-    clamp(46px, 5.2vh, 72px)
+    clamp(44px, 5vh, 68px)
     0
-    clamp(48px, 5.8vh, 78px);
+    clamp(46px, 5.5vh, 72px);
 }
+
 
 /* =========================================================
    HEADING GROUP
 ========================================================= */
 
 .hero-heading-group {
-  width: min(100%, 1180px);
+  width: min(100%, 1160px);
 
   margin-inline: auto;
 
   display: flex;
+
   flex-direction: column;
 
   align-items: center;
 
+  justify-content: center;
+
   text-align: center;
-
-  transform: translateY(0.8vh);
-
-  will-change:
-    transform,
-    opacity;
 }
+
 
 /* =========================================================
    KICKER
@@ -171,12 +250,13 @@
   margin:
     0
     0
-    clamp(22px, 2.5vh, 30px);
+    clamp(21px, 2.4vh, 29px);
 
-  color: rgba(226, 232, 240, 0.74);
+  color:
+    rgba(226, 232, 240, 0.74);
 
   font-size:
-    clamp(10px, 0.7vw, 12px);
+    clamp(10px, 0.72vw, 12px);
 
   font-weight: 500;
 
@@ -187,7 +267,25 @@
   text-transform: uppercase;
 
   white-space: nowrap;
+
+  /*
+   * NO FILTER.
+   */
+  filter: none;
+
+  /*
+   * No dejamos will-change permanentemente.
+   *
+   * Esto ayuda mucho con la nitidez
+   * de texto en Chrome.
+   */
+  will-change: auto;
+
+  -webkit-font-smoothing: antialiased;
+
+  text-rendering: geometricPrecision;
 }
+
 
 /* =========================================================
    TITLE
@@ -196,7 +294,7 @@
 .hero-title {
   width: 100%;
 
-  max-width: 1180px;
+  max-width: 1140px;
 
   margin: 0 auto;
 
@@ -206,49 +304,32 @@
 
   align-items: center;
 
-  color: #f8fafc;
-
   font-size:
     clamp(
       48px,
-      min(5.55vw, 8vh),
+      min(5.4vw, 7.85vh),
       88px
     );
 
-  font-weight: 760;
+  font-weight: 720;
 
-  line-height: 0.985;
+  line-height: 1;
 
-  letter-spacing: -0.057em;
+  letter-spacing: -0.055em;
+
+  color: #f8fafc;
+
+  text-align: center;
 
   font-kerning: normal;
 
-  text-wrap: balance;
+  text-rendering: geometricPrecision;
+
+  -webkit-font-smoothing: antialiased;
+
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* =========================================================
-   THOUGHT GROUPS
-========================================================= */
-
-.hero-thought {
-  display: flex;
-
-  flex-direction: column;
-
-  align-items: center;
-
-  width: 100%;
-}
-
-.hero-thought-primary {
-  max-width: 850px;
-}
-
-.hero-thought-secondary {
-  max-width: 1080px;
-
-  margin-top: clamp(9px, 1.15vh, 16px);
-}
 
 /* =========================================================
    LINE MASK
@@ -257,47 +338,74 @@
 .hero-line-wrap {
   display: block;
 
-  width: 100%;
-
+  /*
+   * Necesario únicamente para el reveal.
+   */
   overflow: hidden;
 
+  /*
+   * El padding evita que caracteres
+   * queden cortados por la máscara.
+   */
   padding:
-    0.035em
     0.045em
-    0.085em;
+    0.07em
+    0.08em;
 
   margin:
-    -0.035em
     -0.045em
-    -0.085em;
+    -0.07em
+    -0.08em;
 }
+
+
+/* =========================================================
+   TEXT LINE
+========================================================= */
 
 .hero-line {
   display: block;
 
   color: #f8fafc;
 
+  /*
+   * MUY IMPORTANTE:
+   *
+   * Nada de blur.
+   */
+  filter: none;
+
+  /*
+   * Nada de will-change permanente.
+   */
+  will-change: auto;
+
+  backface-visibility: visible;
+
+  -webkit-font-smoothing: antialiased;
+
+  -moz-osx-font-smoothing: grayscale;
+
+  text-rendering: geometricPrecision;
+
   text-shadow:
     0 1px 1px rgba(0, 0, 0, 0.08),
-    0 12px 32px rgba(0, 0, 0, 0.22);
-
-  will-change:
-    transform,
-    opacity,
-    filter;
+    0 10px 28px rgba(0, 0, 0, 0.20);
 }
+
 
 /* =========================================================
    ACCENT
 ========================================================= */
 
 .hero-line-accent {
-  color: #bdd4ff;
+  color: #bcd3ff;
 
   text-shadow:
-    0 0 22px rgba(111, 163, 255, 0.08),
-    0 14px 32px rgba(0, 0, 0, 0.23);
+    0 0 18px rgba(111, 163, 255, 0.07),
+    0 12px 30px rgba(0, 0, 0, 0.22);
 }
+
 
 /* =========================================================
    SUBTITLE
@@ -305,31 +413,47 @@
 
 .hero-subtitle {
   margin:
-    clamp(24px, 2.7vh, 34px)
+    clamp(24px, 2.8vh, 32px)
     auto
     0;
 
   max-width: 720px;
 
-  color: rgba(241, 245, 249, 0.84);
+  color:
+    rgba(241, 245, 249, 0.87);
 
   font-size:
-    clamp(15px, 1.08vw, 19px);
+    clamp(15px, 1.1vw, 19px);
 
   font-weight: 450;
 
   line-height: 1.55;
 
   letter-spacing: -0.018em;
+
+  filter: none;
+
+  will-change: auto;
+
+  -webkit-font-smoothing: antialiased;
+
+  text-rendering: geometricPrecision;
 }
+
 
 /* =========================================================
    LARGE DESKTOP
+   1600px+
 ========================================================= */
 
 @media (min-width: 1600px) {
+
+  .hero-section {
+    --hero-header-height: 84px;
+  }
+
   .hero-heading-group {
-    max-width: 1260px;
+    width: min(100%, 1240px);
   }
 
   .hero-title {
@@ -337,23 +461,18 @@
 
     font-size:
       clamp(
-        70px,
-        min(5.2vw, 7.9vh),
+        72px,
+        min(5.05vw, 7.7vh),
         94px
       );
   }
 
-  .hero-thought-primary {
-    max-width: 900px;
-  }
-
-  .hero-thought-secondary {
-    max-width: 1130px;
-  }
 }
 
+
 /* =========================================================
-   LAPTOP / SMALL DESKTOP
+   DESKTOP / LAPTOP
+   1181px — 1500px
 ========================================================= */
 
 @media
@@ -364,41 +483,31 @@
   .hero-section {
     --hero-header-height: 80px;
 
-    min-height: 620px;
+    min-height: 600px;
   }
 
   .hero-content-wrap {
     padding:
-      clamp(40px, 4.5vh, 60px)
+      clamp(36px, 4.4vh, 56px)
       0
-      clamp(40px, 4.8vh, 64px);
+      clamp(38px, 4.8vh, 60px);
   }
 
   .hero-heading-group {
-    width: min(100%, 1080px);
-
-    transform: none;
+    width: min(100%, 1040px);
   }
 
   .hero-title {
-    max-width: 1060px;
+    max-width: 1035px;
 
     font-size:
       clamp(
         47px,
-        min(5.15vw, 7.4vh),
-        75px
+        min(5.1vw, 7.2vh),
+        74px
       );
 
-    line-height: 0.99;
-  }
-
-  .hero-thought-primary {
-    max-width: 800px;
-  }
-
-  .hero-thought-secondary {
-    max-width: 1000px;
+    line-height: 1;
   }
 
   .hero-kicker {
@@ -406,20 +515,23 @@
       clamp(18px, 2.1vh, 24px);
 
     font-size:
-      clamp(9px, 0.68vw, 11px);
+      clamp(9px, 0.69vw, 11px);
   }
 
   .hero-subtitle {
     margin-top:
-      clamp(21px, 2.5vh, 28px);
+      clamp(20px, 2.5vh, 27px);
 
     font-size:
       clamp(15px, 1.08vw, 18px);
   }
+
 }
 
+
 /* =========================================================
-   SHORT LAPTOPS
+   SHORT LAPTOP
+   1366x768, 1440x800, etc.
 ========================================================= */
 
 @media
@@ -436,22 +548,14 @@
         var(--hero-header-height)
       );
 
-    min-height:
-      calc(
-        100svh -
-        var(--hero-header-height)
-      );
+    min-height: 560px;
   }
 
   .hero-content-wrap {
     padding:
-      26px
+      24px
       0
-      28px;
-  }
-
-  .hero-heading-group {
-    transform: none;
+      30px;
   }
 
   .hero-kicker {
@@ -463,7 +567,7 @@
   }
 
   .hero-title {
-    max-width: 980px;
+    max-width: 970px;
 
     font-size:
       clamp(
@@ -475,30 +579,23 @@
     line-height: 1;
   }
 
-  .hero-thought-primary {
-    max-width: 720px;
-  }
-
-  .hero-thought-secondary {
-    max-width: 920px;
-
-    margin-top: 8px;
-  }
-
   .hero-subtitle {
-    margin-top: 19px;
+    margin-top: 18px;
 
     font-size: 15px;
   }
+
 }
 
+
 /* =========================================================
-   TABLET / SMALL LAPTOP
+   <= 1180
 ========================================================= */
 
 @media (max-width: 1180px) {
+
   .hero-section {
-    --hero-header-height: 78px;
+    --hero-header-height: 76px;
 
     height:
       calc(
@@ -506,13 +603,11 @@
         var(--hero-header-height)
       );
 
-    min-height: 600px;
+    min-height: 590px;
   }
 
   .hero-heading-group {
     width: min(100%, 900px);
-
-    transform: none;
   }
 
   .hero-title {
@@ -521,46 +616,46 @@
     font-size:
       clamp(
         43px,
-        min(6.2vw, 7.7vh),
-        68px
+        min(6.2vw, 7.55vh),
+        69px
       );
 
-    line-height: 0.995;
+    line-height: 1;
 
     letter-spacing: -0.052em;
   }
 
-  .hero-thought-primary {
-    max-width: 700px;
-  }
-
-  .hero-thought-secondary {
-    max-width: 840px;
-  }
 }
 
+
 /* =========================================================
-   <= 980px
+   TABLET
 ========================================================= */
 
 @media (max-width: 980px) {
+
+  /*
+   * En mobile/tablet el header cambia a fixed.
+   *
+   * layout.css ya compensa mediante body padding.
+   */
   .hero-section {
     --hero-header-height: 0px;
 
     height:
       calc(
         100svh -
-        76px
+        84px
       );
 
-    min-height: 610px;
+    min-height: 600px;
   }
 
   .hero-content-wrap {
     padding:
-      50px
+      42px
       0
-      46px;
+      44px;
   }
 
   .hero-heading-group {
@@ -570,9 +665,9 @@
   .hero-kicker {
     white-space: normal;
 
-    max-width: 650px;
+    max-width: 660px;
 
-    margin-bottom: 21px;
+    margin-bottom: 20px;
 
     font-size: 10px;
 
@@ -585,49 +680,43 @@
     font-size:
       clamp(
         39px,
-        min(7.3vw, 7.5vh),
+        min(7.35vw, 7.35vh),
         61px
       );
 
-    line-height: 1;
+    line-height: 1.005;
 
-    letter-spacing: -0.049em;
-  }
-
-  .hero-thought-primary,
-  .hero-thought-secondary {
-    max-width: 100%;
-  }
-
-  .hero-thought-secondary {
-    margin-top: 10px;
+    letter-spacing: -0.05em;
   }
 
   .hero-subtitle {
-    margin-top: 23px;
+    margin-top: 22px;
 
     font-size: 16px;
   }
+
 }
+
 
 /* =========================================================
    MOBILE
 ========================================================= */
 
 @media (max-width: 768px) {
+
   .hero-section {
     height:
       calc(
         100svh -
-        72px
+        76px
       );
 
-    min-height: 590px;
+    min-height: 580px;
   }
 
   .hero-content-wrap {
     padding:
-      44px
+      38px
       0
       40px;
   }
@@ -635,17 +724,17 @@
   .hero-heading-group {
     width: 100%;
 
-    max-width: 620px;
+    max-width: 600px;
   }
 
   .hero-kicker {
     width: min(94%, 480px);
 
-    margin-bottom: 19px;
+    margin-bottom: 18px;
 
     font-size: 9px;
 
-    letter-spacing: 0.16em;
+    letter-spacing: 0.155em;
   }
 
   .hero-title {
@@ -660,60 +749,55 @@
         54px
       );
 
-    line-height: 1.015;
+    line-height: 1.02;
 
     letter-spacing: -0.046em;
-  }
-
-  .hero-thought-secondary {
-    margin-top: 9px;
   }
 
   .hero-subtitle {
     width: min(92%, 520px);
 
-    margin-top: 21px;
+    margin-top: 20px;
 
     font-size: 15px;
   }
+
 }
+
 
 /* =========================================================
    SMALL MOBILE
 ========================================================= */
 
 @media (max-width: 560px) {
+
   .hero-section {
     height:
       calc(
         100svh -
-        68px
+        72px
       );
 
-    min-height: 570px;
+    min-height: 560px;
   }
 
   .hero-content-wrap {
     padding:
-      38px
+      32px
       0
       34px;
-  }
-
-  .hero-heading-group {
-    width: 100%;
   }
 
   .hero-kicker {
     width: min(92%, 390px);
 
-    margin-bottom: 18px;
+    margin-bottom: 17px;
 
     font-size: 8px;
 
     line-height: 1.55;
 
-    letter-spacing: 0.145em;
+    letter-spacing: 0.14em;
   }
 
   .hero-title {
@@ -722,21 +806,17 @@
     font-size:
       clamp(
         30px,
-        9.3vw,
+        9.4vw,
         45px
       );
 
-    line-height: 1.025;
+    line-height: 1.03;
 
     letter-spacing: -0.042em;
   }
 
-  .hero-thought-secondary {
-    margin-top: 8px;
-  }
-
   .hero-subtitle {
-    margin-top: 20px;
+    margin-top: 19px;
 
     max-width: 340px;
 
@@ -744,18 +824,21 @@
 
     line-height: 1.5;
   }
+
 }
+
 
 /* =========================================================
    VERY SMALL MOBILE
 ========================================================= */
 
 @media (max-width: 390px) {
+
   .hero-title {
     font-size:
       clamp(
         27px,
-        9vw,
+        9.05vw,
         37px
       );
   }
@@ -763,7 +846,9 @@
   .hero-kicker {
     font-size: 7.5px;
   }
+
 }
+
 
 /* =========================================================
    SHORT MOBILE
@@ -775,47 +860,46 @@
   (max-height: 700px) {
 
   .hero-section {
-    min-height: 520px;
+    min-height: 500px;
   }
 
   .hero-content-wrap {
     padding:
-      26px
+      22px
       0
-      24px;
+      26px;
   }
 
   .hero-kicker {
-    margin-bottom: 13px;
+    margin-bottom: 12px;
   }
 
   .hero-title {
     font-size:
       clamp(
         29px,
-        7.8vw,
+        7.85vw,
         41px
       );
 
-    line-height: 1;
-  }
-
-  .hero-thought-secondary {
-    margin-top: 6px;
+    line-height: 1.01;
   }
 
   .hero-subtitle {
-    margin-top: 15px;
+    margin-top: 14px;
 
     font-size: 13px;
   }
+
 }
+
 
 /* =========================================================
    REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-stage-media,
   .hero-grid-glow,
   .hero-kicker,
@@ -825,6 +909,11 @@
 
     transition: none !important;
 
+    transform: none !important;
+
+    opacity: 1 !important;
+
     filter: none !important;
   }
+
 }
