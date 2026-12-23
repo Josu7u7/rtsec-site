@@ -373,3 +373,115 @@
     padding: 24px;
   }
 }
+/* =========================================
+   CONTACT FORM - SUBMISSION STATES
+========================================= */
+
+.contact-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.contact-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.contact-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+  box-shadow: none;
+}
+
+.contact-field input:disabled,
+.contact-field textarea:disabled,
+.contact-field select:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* Indicador de envío */
+
+.contact-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(8, 16, 26, 0.2);
+  border-top-color: #08101a;
+  border-radius: 50%;
+  animation: contact-spin 0.75s linear infinite;
+}
+
+@keyframes contact-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Notificaciones del formulario */
+
+.contact-form-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  animation: contact-status-in 0.3s ease;
+}
+
+/* Envío exitoso */
+
+.contact-form-status.success {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.07);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+/* Error de envío */
+
+.contact-form-status.error {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.07);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.contact-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@keyframes contact-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-form-status {
+    animation: none;
+  }
+}
