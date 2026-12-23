@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 const FORM_ENDPOINT =
-  "https://formsubmit.co/ajax/info@rtsec.com.pe";
+  "https://formsubmit.co/ajax/a6f4ec3c656359b7842d05d1800b068e";
 
 const initialForm = {
   nombre: "",
@@ -27,6 +27,8 @@ export default function ContactPage() {
     type: "",
     message: "",
   });
+
+  // Animaciones GSAP
 
   useEffect(() => {
     const page = pageRef.current;
@@ -64,6 +66,8 @@ export default function ContactPage() {
     return () => ctx.revert();
   }, []);
 
+  // Actualizar campos del formulario
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -73,12 +77,14 @@ export default function ContactPage() {
     }));
   };
 
+  // Envío directo mediante FormSubmit
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (sendingRef.current) return;
 
-    // Validación de campos obligatorios
+    // Validar campos obligatorios
 
     if (
       !form.nombre.trim() ||
@@ -93,6 +99,23 @@ export default function ContactPage() {
 
       return;
     }
+
+    // Validar correo electrónico
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(form.correo.trim())) {
+      setStatus({
+        type: "error",
+        message: "Por favor, ingresa un correo electrónico válido.",
+      });
+
+      return;
+    }
+
+    // Protección básica contra bots
+
+    if (form.website) return;
 
     sendingRef.current = true;
     setLoading(true);
@@ -113,8 +136,11 @@ export default function ContactPage() {
 
         body: JSON.stringify({
           _subject: "Nueva solicitud de contacto | RTSEC Perú",
+
           _template: "table",
+
           _captcha: "false",
+
           _honey: form.website,
 
           Nombre: form.nombre.trim(),
@@ -137,8 +163,6 @@ export default function ContactPage() {
         signal: AbortSignal.timeout(30000),
       });
 
-      // Obtener la respuesta original del servicio
-
       const rawResponse = await response.text();
 
       let data;
@@ -146,22 +170,14 @@ export default function ContactPage() {
       try {
         data = JSON.parse(rawResponse);
       } catch {
-        console.log("HTTP Status:", response.status);
-        console.log("Respuesta no JSON:", rawResponse);
-
         setStatus({
           type: "error",
           message:
-            "El servicio de correo devolvió una respuesta inesperada.",
+            "El servicio de contacto devolvió una respuesta inesperada. Inténtalo nuevamente.",
         });
 
         return;
       }
-
-      // Diagnóstico de FormSubmit
-
-      console.log("HTTP Status:", response.status);
-      console.log("Respuesta FormSubmit:", data);
 
       const serviceMessage =
         typeof data.message === "string"
@@ -171,28 +187,6 @@ export default function ContactPage() {
       const normalizedMessage =
         serviceMessage.toLowerCase();
 
-      // Detectar una posible activación pendiente
-
-      if (
-        normalizedMessage.includes("activation") ||
-        normalizedMessage.includes("activate") ||
-        normalizedMessage.includes("confirm your email")
-      ) {
-        setStatus({
-          type: "error",
-          message:
-            "El servicio de contacto está pendiente de activación. Por favor, inténtalo más tarde.",
-        });
-
-        console.log(
-          "Revisar correo de activación en info@rtsec.com.pe"
-        );
-
-        return;
-      }
-
-      // Validar el resultado real del envío
-
       const successful =
         response.ok &&
         (
@@ -200,40 +194,71 @@ export default function ContactPage() {
           data.success === "true"
         );
 
-      if (!successful) {
+      // Verificar activación del servicio
+
+      const activationRequired =
+        normalizedMessage.includes("not activated") ||
+        normalizedMessage.includes("not been activated") ||
+        normalizedMessage.includes("please activate") ||
+        normalizedMessage.includes("activate your form") ||
+        normalizedMessage.includes("check your email to activate") ||
+        normalizedMessage.includes("confirm your email");
+
+      if (activationRequired) {
         setStatus({
           type: "error",
           message:
-            "No se pudo enviar la solicitud. Inténtalo nuevamente o escríbenos a info@rtsec.com.pe.",
+            "El servicio de contacto no está disponible temporalmente. Por favor, escríbenos a info@rtsec.com.pe.",
         });
 
         console.log(
-          "Detalle del error:",
-          serviceMessage || data
+          "FormSubmit requiere activación:",
+          serviceMessage
         );
 
         return;
       }
 
-      // Solicitud procesada correctamente
+      // Validar resultado del envío
+
+      if (!successful) {
+        setStatus({
+          type: "error",
+          message:
+            "No pudimos enviar tu solicitud. Inténtalo nuevamente o escríbenos a info@rtsec.com.pe.",
+        });
+
+        console.log(
+          "FormSubmit:",
+          response.status,
+          serviceMessage
+        );
+
+        return;
+      }
+
+      // Confirmación de envío exitoso
 
       setStatus({
         type: "success",
         message:
-          "Tu solicitud ha sido procesada correctamente. Nuestro equipo se pondrá en contacto contigo a la brevedad.",
+          "¡Gracias por contactarnos! Tu solicitud ha sido enviada. Nuestro equipo se pondrá en contacto contigo a la brevedad.",
       });
+
+      // Limpiar formulario
 
       setForm(initialForm);
 
     } catch (error) {
-      console.log("Error de conexión:", error);
+      console.log("Error de conexión:", error.name);
 
       setStatus({
         type: "error",
+
         message:
           error.name === "TimeoutError"
-            ? "El servicio está tardando demasiado. Verifica el estado del envío antes de intentarlo nuevamente."
-            : "No pudimos conectar con el servicio de correo. Inténtalo nuevamente.",
+            ? "El servicio está tardando demasiado. Verifica el estado del envío antes de volver a intentarlo."
+            : "No pudimos conectar con el servicio de contacto. Inténtalo nuevamente.",
       });
 
     } finally {
@@ -244,6 +269,8 @@ export default function ContactPage() {
 
   return (
     <main ref={pageRef} className="contact-page">
+
+      {/* HERO */}
 
       <section className="contact-hero-section">
         <div className="container-main">
@@ -268,9 +295,13 @@ export default function ContactPage() {
         </div>
       </section>
 
+      {/* SECCIÓN PRINCIPAL */}
+
       <section className="contact-main-section">
         <div className="container-main">
           <div className="contact-main-grid">
+
+            {/* INFORMACIÓN CORPORATIVA */}
 
             <div className="contact-info-card contact-panel-reveal">
 
@@ -308,7 +339,8 @@ export default function ContactPage() {
                 <div className="contact-info-point">
                   <span>03</span>
                   <p>
-                    Infraestructura, ciberseguridad y conectividad empresarial
+                    Infraestructura, ciberseguridad y
+                    conectividad empresarial
                   </p>
                 </div>
 
@@ -333,6 +365,8 @@ export default function ContactPage() {
 
             </div>
 
+            {/* FORMULARIO DE CONTACTO */}
+
             <div className="contact-form-card contact-panel-reveal">
 
               <form
@@ -341,12 +375,14 @@ export default function ContactPage() {
                 aria-busy={loading}
               >
 
-                {/* Protección básica contra bots */}
+                {/* Protección contra bots */}
 
                 <div
                   className="contact-honeypot"
                   aria-hidden="true"
+                  hidden
                 >
+
                   <input
                     type="text"
                     name="website"
@@ -355,9 +391,12 @@ export default function ContactPage() {
                     tabIndex={-1}
                     autoComplete="off"
                   />
+
                 </div>
 
                 <div className="contact-form-grid">
+
+                  {/* NOMBRE */}
 
                   <div className="contact-field">
 
@@ -380,6 +419,8 @@ export default function ContactPage() {
 
                   </div>
 
+                  {/* EMPRESA */}
+
                   <div className="contact-field">
 
                     <input
@@ -399,6 +440,8 @@ export default function ContactPage() {
                     </label>
 
                   </div>
+
+                  {/* CORREO ELECTRÓNICO */}
 
                   <div className="contact-field">
 
@@ -421,6 +464,8 @@ export default function ContactPage() {
 
                   </div>
 
+                  {/* TELÉFONO */}
+
                   <div className="contact-field">
 
                     <input
@@ -442,6 +487,8 @@ export default function ContactPage() {
                   </div>
 
                 </div>
+
+                {/* SERVICIO DE INTERÉS */}
 
                 <div className="contact-field contact-field-full contact-select-field">
 
@@ -495,6 +542,8 @@ export default function ContactPage() {
 
                 </div>
 
+                {/* MENSAJE */}
+
                 <div className="contact-field contact-field-full contact-textarea">
 
                   <textarea
@@ -514,6 +563,8 @@ export default function ContactPage() {
                   </label>
 
                 </div>
+
+                {/* BOTÓN DE ENVÍO */}
 
                 <div className="contact-form-footer">
 
@@ -542,6 +593,8 @@ export default function ContactPage() {
                   </button>
 
                 </div>
+
+                {/* NOTIFICACIÓN DEL RESULTADO */}
 
                 {status.message && (
 
