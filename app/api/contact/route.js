@@ -13,6 +13,8 @@ const serviciosPermitidos = [
 ];
 
 export async function POST(request) {
+  let transporter;
+
   try {
     const data = await request.json();
 
@@ -31,7 +33,10 @@ export async function POST(request) {
 
     if (website) {
       return NextResponse.json(
-        { success: false, message: "Solicitud inválida." },
+        {
+          success: false,
+          message: "Solicitud inválida.",
+        },
         { status: 400 }
       );
     }
@@ -48,9 +53,7 @@ export async function POST(request) {
       );
     }
 
-    // Validación del correo electrónico
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
 
     if (!emailRegex.test(correo)) {
       return NextResponse.json(
@@ -61,8 +64,6 @@ export async function POST(request) {
         { status: 400 }
       );
     }
-
-    // Validación de longitud y servicio
 
     if (
       nombre.length > 120 ||
@@ -81,15 +82,14 @@ export async function POST(request) {
       );
     }
 
-    // Verificar configuración SMTP
+    // Configuración SMTP
 
-    if (
-      !process.env.SMTP_HOST ||
-      !process.env.SMTP_PORT ||
-      !process.env.SMTP_USER ||
-      !process.env.SMTP_PASS ||
-      !process.env.SMTP_TO
-    ) {
+    const smtpHost = process.env.SMTP_HOST?.trim();
+    const smtpUser = process.env.SMTP_USER?.trim();
+    const smtpPass = process.env.SMTP_PASS;
+    const smtpTo = process.env.SMTP_TO?.trim();
+
+    if (!smtpHost || !smtpUser || !smtpPass || !smtpTo) {
       console.error("Configuración SMTP incompleta.");
 
       return NextResponse.json(
@@ -101,17 +101,20 @@ export async function POST(request) {
       );
     }
 
-    // Conexión SMTP con HostingLabs
+    // Conexión SMTP autenticada con HostingLabs
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT),
-      secure: process.env.SMTP_SECURE === "true",
+    transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: 465,
+      secure: true,
 
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        user: smtpUser,
+        pass: smtpPass,
       },
+
+      authMethod: "LOGIN",
+      forceAuth: true,
 
       connectionTimeout: 10000,
       greetingTimeout: 10000,
@@ -119,10 +122,17 @@ export async function POST(request) {
 
       tls: {
         rejectUnauthorized: true,
+        minVersion: "TLSv1.2",
       },
     });
 
-    // Evitar inyección de HTML
+    // Verificar conexión y autenticación SMTP
+
+    await transporter.verify();
+
+    console.log("Verificación SMTP completada.");
+
+    // Protección contra inyección HTML
 
     const escapeHtml = (value) =>
       String(value || "")
@@ -138,7 +148,7 @@ export async function POST(request) {
       timeZone: "America/Lima",
     }).format(new Date());
 
-    // Diseño del correo recibido por RTSEC
+    // Diseño del correo corporativo
 
     const html = `
       <div style="
@@ -261,14 +271,24 @@ export async function POST(request) {
       </div>
     `;
 
-    // Enviar correo
+    // Envío del correo
 
     const info = await transporter.sendMail({
-      from: `"RTSEC | Sitio Web" <${process.env.SMTP_USER}>`,
+      from: {
+        name: "RTSEC | Sitio Web",
+        address: smtpUser,
+      },
 
-      to: process.env.SMTP_TO,
+      to: smtpTo,
 
-      replyTo: correo,
+      envelope: {
+        from: smtpUser,
+        to: [smtpTo],
+      },
+
+      replyTo: {
+        address: correo,
+      },
 
       subject: "Nueva solicitud de contacto | RTSEC Perú",
 
@@ -291,10 +311,15 @@ Fecha: ${fecha}
     });
 
     if (!info.accepted || info.accepted.length === 0) {
-      throw new Error("El servidor SMTP no aceptó el mensaje.");
+      throw new Error(
+        "El servidor SMTP no aceptó el mensaje."
+      );
     }
 
-    console.log("Correo aceptado por SMTP:", info.messageId);
+    console.log("Correo aceptado por SMTP:", {
+      messageId: info.messageId,
+      response: info.response,
+    });
 
     return NextResponse.json(
       {
@@ -305,10 +330,13 @@ Fecha: ${fecha}
     );
 
   } catch (error) {
+
     console.error("Error SMTP:", {
       code: error.code,
       message: error.message,
       command: error.command,
+      responseCode: error.responseCode,
+      response: error.response,
     });
 
     return NextResponse.json(
@@ -319,5 +347,10 @@ Fecha: ${fecha}
       },
       { status: 500 }
     );
+
+  } finally {
+    if (transporter) {
+      transporter.close();
+    }
   }
 }
